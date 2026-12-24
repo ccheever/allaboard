@@ -18,6 +18,10 @@ test "without a location the app says so and still shows trains":
   expect text "place" == "Can’t find you. Search for your station."
   expect tree has "south-next"
 
+test "the app is still looking until the location answers or fails":
+  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  expect text "place" == "Finding you…"
+
 test "a picked station stays until the rider asks for the nearest":
   answer call "locate" with {"lat":37.4443,"lon":-122.165}
   clock settle

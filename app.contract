@@ -74,7 +74,7 @@ component App:
   resource places = stationList(query, located, lat, lon) as shape Place[]
   resource station = stationNamed(stationId) as shape Place
   resource trains = board(stationId, boardNow, feed) as shape Board
-  derive placeText = picked != "" ? "Your pick" : located ? `Nearest to you · ${milesText(here.miles)}` : fix is Pending ? "Finding you…" : "Can’t find you. Search for your station."
+  derive placeText = picked != "" ? "Your pick" : located ? `Nearest to you · ${milesText(here.miles)}` : failed(fix) ? "Can’t find you. Search for your station." : "Finding you…"
   derive feedText = fresh ? "Live times from 511.org" : live.asOf > 0 ? "Live times have stopped. Showing the timetable." : pending(live) ? "Checking for live times…" : "No live times. Showing the timetable."
   derive loading = pending(trains)
   provide:
