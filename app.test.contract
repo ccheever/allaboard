@@ -1,0 +1,57 @@
+// The timetable has its own tests in app.test.ts. These cover what the screens do with it.
+// 2026-12-23 12:00 Pacific, a Wednesday.
+epoch 1798056000000
+answer fetch "http://127.0.0.1:18788/live" with 200 {"asOf":1798056000000,"calls":""}
+
+test "the nearest station's trains are on the first screen":
+  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  clock settle
+  expect text "station" == "Palo Alto"
+  expect text "place" == "Nearest to you · Right here"
+  expect tree has "north-next"
+  expect tree has "south-next"
+  expect text "north-late" == "Scheduled"
+
+test "without a location the app says so and still shows trains":
+  fail call "locate" as unavailable times 1
+  clock settle
+  expect text "place" == "Can’t find you. Search for your station."
+  expect tree has "south-next"
+
+test "a picked station stays until the rider asks for the nearest":
+  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  clock settle
+  tap "change"
+  clock settle
+  type "search" "diri"
+  expect tree missing "station-palo_alto"
+  tap "station-sj_diridon"
+  clock settle
+  expect text "station" == "San Jose Diridon"
+  expect text "place" == "Your pick"
+  tap "find-me"
+  clock settle
+  expect text "station" == "Palo Alto"
+
+test "no feed is not the same as on time":
+  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  fail fetch "http://127.0.0.1:18788/live"
+  clock settle
+  expect text "feed" == "No live times. Showing the timetable."
+  expect text "north-late" == "Scheduled"
+
+test "a train opens to its stops and leads back":
+  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  clock settle
+  tap "north-next"
+  clock settle
+  expect tree has "call-san_francisco"
+  tap "home"
+  clock settle
+  expect text "station" == "Palo Alto"
+
+test "a terminus says it has no trains one way":
+  fail call "locate" as unavailable times 1
+  clock settle
+  expect text "station" == "San Francisco"
+  expect text "north-none" == "No trains from here"

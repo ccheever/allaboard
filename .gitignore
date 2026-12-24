@@ -25,3 +25,15 @@ build/Release
 # Dependency directory
 # https://www.npmjs.org/doc/misc/npm-faq.html#should-i-check-my-node_modules-folder-into-git
 node_modules
+
+# Built, not committed. The Snapback output also holds code from a private repository.
+.exact/
+dist/
+backend/.sb7/*
+!backend/.sb7/releases/
+backend/api.ts
+backend/local.ts
+backend/edge/
+.dev.vars
+.env.local
+.wrangler/

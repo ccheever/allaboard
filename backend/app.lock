@@ -1,0 +1,207 @@
+{
+  "release": "f40eebe51764dce0c4c4459e5975990ffbafd695fa7c8885fdad69dc187a7c62",
+  "lock": {
+    "app": "AllAboard",
+    "version": 1,
+    "predecessor": null,
+    "symbols": {
+      "shape.Feed": {
+        "id": "888744aea1d2eee5b7619fdd7b644b7b7326c5959fa2136e2c32245f7282eeca",
+        "wire": "Feed",
+        "since": 1
+      },
+      "field.Feed.id": {
+        "id": "a4fa58a195c84e2a559e363173835052f0a6139efafc897011dd03a6c06cdbd4",
+        "wire": "id",
+        "since": 1
+      },
+      "field.Feed.asOf": {
+        "id": "f3fa9749459e7ca5a8e3192594e40ebd96eed141c71b6b80f66e4d1a201b9c9f",
+        "wire": "asOf",
+        "since": 1
+      },
+      "field.Feed.calls": {
+        "id": "7fa310467e8ed0742110385217f348365ebf23348bb4c1031b8f0a38b21b4365",
+        "wire": "calls",
+        "since": 1
+      },
+      "table.Feed": {
+        "id": "f153b8662028a3b8a1e3fb51e259d7e4cd278904e1537fd15705959423198593",
+        "wire": "Feed",
+        "since": 1
+      },
+      "key.Feed.id": {
+        "id": "32badad80a780b11ef329e2f512ac58e144ea968b40ae7420c1c9cc47800b921",
+        "wire": "id",
+        "since": 1
+      },
+      "call.publish": {
+        "id": "80be88af288c02860e28e48d7295d175f23611e6a9b1cdb8e2f1c1f005695f82",
+        "wire": "publish",
+        "since": 1
+      },
+      "arg.publish.id": {
+        "id": "5fe26a0fbae6193895c5af5cac061244856a0de5113e60ea0118ba5188aaaf34",
+        "wire": "id",
+        "since": 1
+      },
+      "arg.publish.asOf": {
+        "id": "10e09532769270bf4014b6a0a649275cd002694b7ec882ec3fe821761f3a0a0b",
+        "wire": "asOf",
+        "since": 1
+      },
+      "arg.publish.calls": {
+        "id": "85ffcfcaa9454d312b8fb237022778a5022269c8a478aa16bcc21748d77dc840",
+        "wire": "calls",
+        "since": 1
+      },
+      "code.publish.MISSING": {
+        "id": "b637d06f6cfe863390de3395c1e32d28f859515805c3c112b75859cb01d10ee6",
+        "wire": "MISSING",
+        "since": 1
+      },
+      "code.publish.OLD": {
+        "id": "e39c98cb1cb450938b6f854e14f03fb342216b87e917adf76c4741f44ac0e859",
+        "wire": "OLD",
+        "since": 1
+      },
+      "code.publish.EXISTS": {
+        "id": "60ce8d6c7d5d45ba8361fd7937b3fbbeaf4a396a214a19c046fbe1dd0db4b9af",
+        "wire": "EXISTS",
+        "since": 1
+      },
+      "code.publish.RANGE": {
+        "id": "dc2a34fbc60c9abf281a7a4ef58247b52e76f76147bd16c67a69d8ac73eeb6b7",
+        "wire": "RANGE",
+        "since": 1
+      },
+      "code.publish.REFERENCE": {
+        "id": "63c7354b80d63f9f7122ee164c2dd4451933b06499f651a449b540abb95199bd",
+        "wire": "REFERENCE",
+        "since": 1
+      },
+      "query.live": {
+        "id": "56b264cfc55ef49abe8ccfab0af49ac37225cc2b4de2e3c30fcb3eb444bcbc86",
+        "wire": "live",
+        "since": 1
+      },
+      "arg.live.id": {
+        "id": "59c2f90431ad1b225e063ccd1ceaae3fe1781de5bd3cbb50e3611d6772a7b709",
+        "wire": "id",
+        "since": 1
+      }
+    },
+    "libraries": {},
+    "imports": {},
+    "semantic": "5b3b4e4e052b5577a715feef1eea30b10418a225ea5df8ab24fb7930ec07f83f",
+    "build": {
+      "dialect": "contract-slate-v1",
+      "revision": "f15987aa350d1d2da305d99147b27b3d68561e5d",
+      "wrapper": "f1c19de79814277a80476a16a6ce9d17bcd4210dc10e829ebf5660617bb915d0",
+      "lock": "16de2251d2dd0a93ab48804537c08929d68e3a5361ddbb25377350b5bcdc1bc1",
+      "manifest": "8e252fba053037f2403d90ef8033c36c6314122d61e42e4f7ac06f49eea67779",
+      "reserved": {
+        "ts": [
+          "Answers",
+          "Array",
+          "ChangeMember",
+          "Control",
+          "Database",
+          "Decision",
+          "DeviceStore",
+          "Exclude",
+          "Id",
+          "IdKind",
+          "LiveArgs",
+          "Meta",
+          "Omit",
+          "Page",
+          "PendingAction",
+          "Point",
+          "Promise",
+          "PublishArgs",
+          "PublishDecision",
+          "Question",
+          "ReadControl",
+          "Record",
+          "Ref",
+          "RemoveMember",
+          "SaveResult",
+          "Sb7Account",
+          "Sb7Member",
+          "Sb7Role",
+          "Sb7Status",
+          "Sb7Team",
+          "Screen",
+          "Session",
+          "SessionOptions",
+          "Span",
+          "Stop",
+          "TeamDecision",
+          "TeamId",
+          "Uint8Array",
+          "Unavailable",
+          "Unsupported"
+        ],
+        "rust": [
+          "Answer",
+          "Client",
+          "Control",
+          "Coverage",
+          "Decision",
+          "Err",
+          "Error",
+          "FeedId",
+          "Freshness",
+          "Into",
+          "LiveArgs",
+          "Meta",
+          "None",
+          "Ok",
+          "Option",
+          "PublishArgs",
+          "PublishDecision",
+          "PublishRefusal",
+          "RELEASE",
+          "Result",
+          "Retry",
+          "Sb7Decimal",
+          "Self",
+          "Session",
+          "Some",
+          "String",
+          "Transport",
+          "TryFrom",
+          "UserId",
+          "decode",
+          "encode",
+          "request_digest",
+          "required_option",
+          "runtime"
+        ],
+        "contract": [
+          "LiveAnswer",
+          "LiveArgs",
+          "PublishArgs",
+          "PublishDecision",
+          "Sb7TypeProbe",
+          "Session"
+        ]
+      }
+    },
+    "quarry": {
+      "format": 2,
+      "requirements": [
+        "sqlite",
+        "wire1",
+        "durable",
+        "encoded-text1"
+      ],
+      "reserved": {}
+    }
+  },
+  "history": [],
+  "reviews": {
+    "f40eebe51764dce0c4c4459e5975990ffbafd695fa7c8885fdad69dc187a7c62": "3130c79f9fbd88f5d6c3acf636a0de89d9e02a7acec5231f7e7abfc1856a98d0"
+  }
+}

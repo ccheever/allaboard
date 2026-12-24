@@ -1,0 +1,16 @@
+app AllAboard 1
+shared
+// One row holds the newest snapshot of the whole feed, so a rider never sees half of one poll
+// and half of the next.
+type Feed = { id: Id<Feed>, asOf: number, calls: string }
+bound Feed.calls encoded 0..12000
+bound publish.calls encoded 0..12000
+table Feed read anyone
+call publish(id: Id<Feed>, asOf: number, calls: string) by service(fetcher)
+  if let row = Feed[id]
+    require asOf > row.asOf else OLD
+    set row.asOf = asOf
+    set row.calls = calls
+  else
+    insert Feed(id, asOf, calls) else EXISTS
+query live(id: Id<Feed>) by anyone = get Feed[id]

@@ -1,0 +1,18 @@
+{
+  "name": "All Aboard",
+  "short_name": "All Aboard",
+  "description": "The next Caltrains from wherever you are.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#b3131b",
+  "app": { "id": "com.ccheever.allaboard", "name": "All Aboard" },
+  "packages": ["local/location"],
+  "grants": ["geolocation"],
+  "env": ["LIVE_URL"],
+  "apple": {
+    "permissions": {
+      "NSLocationWhenInUseUsageDescription": "All Aboard shows the next trains from the station nearest you. Your location stays on this device."
+    }
+  },
+  "host": { "web": {}, "ios": { "minimumOS": "17.0" } }
+}

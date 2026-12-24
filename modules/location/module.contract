@@ -1,0 +1,8 @@
+type Fix = {
+  lat: number,
+  lon: number,
+}
+
+module:
+  requires geolocation
+  async locate() -> Fix

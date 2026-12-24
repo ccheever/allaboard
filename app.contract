@@ -1,0 +1,267 @@
+use { locate, Fix } from "local/location"
+
+routes nav:
+  home "/" Home render=build:
+    stations "/stations" Stations render=build
+    train "/train/:id" Train
+  notfound render=build
+
+type Time = { epochAtZero: number }
+type Place = { id: string, name: string, miles: number }
+
+type Departure = {
+  id: string,
+  train: string,
+  kind: string,
+  toward: string,
+  at: number,
+  clock: string,
+  day: string,
+  live: bool,
+  late: number,
+}
+
+type Board = {
+  north: Departure[],
+  south: Departure[],
+  holiday: string,
+  expired: bool,
+}
+
+type Call = { id: string, name: string, clock: string, live: bool, late: number, gone: bool }
+type TrainRun = { train: string, kind: string, toward: string, calls: Call[] }
+type Feed = { asOf: number, calls: string }
+
+api backend:
+  url "{env:LIVE_URL}"
+  source live() -> Feed:
+    get "/live"
+
+fn wait(at: number, now: number) -> string = waitText(max(0, ceil((at - now) / 60000)))
+fn waitText(m: number) -> string = m == 0 ? "Now" : m < 60 ? `${m} min` : m % 60 == 0 ? `${floor(m / 60)} hr` : `${floor(m / 60)} hr ${m % 60} min`
+fn lateText(live: bool, late: number) -> string = !live ? "Scheduled" : late > 0 ? `${late} min late` : late < 0 ? `${0 - late} min early` : "On time"
+fn milesText(miles: number) -> string = miles < 0 ? "" : miles < 0.1 ? "Right here" : `${miles.toFixed(1)} mi`
+
+assert waitText(0) === "Now"
+assert waitText(59) === "59 min"
+assert waitText(60) === "1 hr"
+assert waitText(125) === "2 hr 5 min"
+assert lateText(true, 4) === "4 min late"
+assert lateText(true, 0 - 1) === "1 min early"
+assert lateText(false, 0) === "Scheduled"
+
+component App:
+  // The station picked by hand, or "" to follow the location.
+  state picked = "" persist
+  // Where the last visit was, for the moments before a fix arrives and for when none does.
+  state last = "san_francisco" persist
+  state query = ""
+  state elapsed = 0
+  resource time = exactTime()
+  derive now = time.epochAtZero + elapsed
+  // The board changes by the minute; asking for it every second would be waste.
+  derive boardNow = floor(now / 15000) * 15000
+  mutation fix as shape Fix
+  resource here = nearest(lat, lon) when located as shape Place else empty()
+  derive located = fix is Ok
+  derive lat = match fix { case some(f) => f.lat, case none => 0 }
+  derive lon = match fix { case some(f) => f.lon, case none => 0 }
+  resource live = backend.live() keep
+  // Two minutes without a new snapshot and the predictions are guesses.
+  derive fresh = live.asOf > 0 && now - live.asOf < 180000
+  derive feed = fresh ? live.calls : ""
+  derive stationId = picked != "" ? picked : located && here.id != "" ? here.id : last
+  resource places = stationList(query, located, lat, lon) as shape Place[]
+  resource station = stationNamed(stationId) as shape Place
+  resource trains = board(stationId, boardNow, feed) as shape Board
+  derive placeText = picked != "" ? "Your pick" : located ? `Nearest to you · ${milesText(here.miles)}` : fix is Pending ? "Finding you…" : "Can’t find you. Search for your station."
+  derive feedText = fresh ? "Live times from 511.org" : live.asOf > 0 ? "Live times have stopped. Showing the timetable." : pending(live) ? "Checking for live times…" : "No live times. Showing the timetable."
+  derive loading = pending(trains)
+  provide:
+    now
+    loading
+    station
+    trains
+    places
+    picked
+    located
+    query
+    placeText
+    feedText
+    feed
+    boardNow
+    pick
+    search
+    findMe
+    nearestToMe
+  action tick:
+    elapsed = performanceNow()
+  action poll:
+    refresh live
+  action findMe:
+    picked = ""
+    send fix = locate()
+  action keepPlace:
+    last = here.id
+  action nearestToMe:
+    picked = ""
+    query = ""
+    send fix = locate()
+    nav = back(nav)
+  action pick(id: string):
+    picked = id
+    last = id
+    query = ""
+    nav = back(nav)
+  action search(v: string):
+    query = v
+  action follow(url: string):
+    nav = go(nav, url)
+  task clock mount:
+    every(1000, tick)
+  task feedPoll mount:
+    every(30000, poll)
+  task whereAmI key=1:
+    change(findMeFirst)
+  task remember when located && here.id != "" key=here.id:
+    change(keepPlace)
+  action findMeFirst:
+    if picked == "":
+      send fix = locate()
+  view:
+    main navigationKey=`${top(nav).id}` navigate=follow width="100%" height="100%" background-color="-exact-grouped-background" accent-color="light-dark(#b3131b, #ff8a80)":
+      outlet
+
+component Home:
+  inject:
+    station: Place
+    trains: Board
+    picked: string
+    placeText: string
+    feedText: string
+    findMe: action
+  view:
+    column navigationKey=`${top(nav).id}` position="absolute" inset=0 background-color="-exact-grouped-background" display="flex" flex-direction="column":
+      header display="flex" align-items="center" gap=8 padding="12px 16px":
+        text station.name role="heading"
+          aria-level=1
+          testId="station"
+          flex=1
+          min-width=0
+          font-size=28
+          font-weight=700
+        link href=path("stations") aria-label="Change station" testId="change" padding=8:
+          image "symbol:search"
+      scroll flex=1 min-height=0:
+        column gap=16 padding="0 16px 24px" box-sizing="border-box" width="100%" max-width="40rem" margin="0 auto":
+          row align-items="center" gap=12:
+            text placeText testId="place" color="-exact-secondary-label" flex=1
+            if picked != "":
+              button "Use my location" press=findMe testId="find-me"
+          if trains.holiday != "":
+            text `${trains.holiday} schedule today` testId="holiday" font-weight=600
+          if trains.expired:
+            text "This timetable has ended. Update All Aboard for new times." role="alert"
+              testId="expired"
+          Direction(name="Northbound", side="north", departures=trains.north)
+          Direction(name="Southbound", side="south", departures=trains.south)
+          text feedText role="status" testId="feed" font-size=13 color="-exact-secondary-label"
+
+component Direction(name: string, side: string, departures: Departure[]):
+  inject:
+    now: number
+    loading: bool
+  derive next = first(departures)
+  view:
+    section aria-label=name testId=side display="flex" flex-direction="column" background-color="-exact-secondary-grouped-background" border-radius=16 padding=16 gap=12:
+      text name role="heading"
+        aria-level=2
+        font-size=15
+        font-weight=600
+        color="-exact-secondary-label"
+      match next:
+        some(d):
+          link href=path("train", d.id) testId=`${side}-next` color="CanvasText" text-decoration="none":
+            column gap=2:
+              row align-items="baseline" justify-content="space-between" gap=12:
+                text wait(d.at, now) testId=`${side}-wait`
+                  font-size=40
+                  font-weight=700
+                  font-variant-numeric="tabular-nums"
+                text (d.day == "" ? d.clock : `${d.day} ${d.clock}`) testId=`${side}-clock`
+                  font-size=17
+                  font-variant-numeric="tabular-nums"
+              text `${d.kind} ${d.train} to ${d.toward}`
+              Lateness(live=d.live, late=d.late, id=`${side}-late`)
+        none:
+          text (loading ? "Finding trains…" : "No trains from here") testId=`${side}-none`
+      for d in departures.slice(1) key=d.id:
+        link href=path("train", d.id) testId=`${side}-${d.id}` color="CanvasText" text-decoration="none":
+          row align-items="center" gap=12 padding="10px 0 0" border-top="1px solid -exact-separator":
+            column flex=1 min-width=0:
+              text (d.day == "" ? d.clock : `${d.day} ${d.clock}`) font-variant-numeric="tabular-nums"
+              text `${d.kind} ${d.train} to ${d.toward}` font-size=13 color="-exact-secondary-label"
+            column align-items="flex-end":
+              text wait(d.at, now) font-weight=600 font-variant-numeric="tabular-nums"
+              Lateness(live=d.live, late=d.late, id=`${side}-${d.id}-late`)
+
+component Lateness(live: bool, late: number, id: string):
+  view:
+    text lateText(live, late) testId=id
+      font-size=13
+      color=(!live ? "-exact-secondary-label" : late > 0 ? "-exact-system-red" : "-exact-system-green")
+
+component Stations:
+  inject:
+    places: Place[]
+    query: string
+    search: action(string)
+    pick: action(string)
+    nearestToMe: action
+  view:
+    column navigationKey=`${top(nav).id}` position="absolute" inset=0 background-color="Canvas" display="flex" flex-direction="column":
+      header display="flex" align-items="center" gap=8 padding="12px 16px":
+        text "Stations" role="heading" aria-level=2 flex=1
+        input type="search"
+          value=query
+          input=search
+          aria-label="Search stations"
+          placeholder="Search"
+          testId="search"
+      scroll flex=1 min-height=0:
+        column padding="0 16px 24px" box-sizing="border-box" width="100%" max-width="40rem" margin="0 auto":
+          button "Use my location" press=nearestToMe
+            testId="nearest-to-me"
+            align-self="flex-start"
+            margin="0 0 8px"
+          for p in places key=p.id:
+            button press=pick(p.id) testId=`station-${p.id}` appearance="none" background-color="transparent" border-width=0 padding="12px 0" width="100%":
+              row justify-content="space-between" gap=12 width="100%":
+                text p.name color="CanvasText"
+                text milesText(p.miles) color="-exact-secondary-label"
+          if places.isEmpty():
+            text "No station by that name" testId="no-station" padding="16px 0"
+
+component Train(id: string):
+  inject:
+    boardNow: number
+    feed: string
+    station: Place
+  resource run = trainCalls(id, boardNow, feed) as shape TrainRun
+  view:
+    column navigationKey=`${top(nav).id}` position="absolute" inset=0 background-color="Canvas" display="flex" flex-direction="column":
+      header display="flex" align-items="center" padding="12px 16px":
+        text `Train ${id.slice(9)}` role="heading" aria-level=2 testId="train-title"
+      scroll flex=1 min-height=0:
+        column padding="0 16px 24px" box-sizing="border-box" width="100%" max-width="40rem" margin="0 auto":
+          if failed(run):
+            text "That train isn’t in the timetable." role="status" testId="no-train"
+          else:
+            text `${run.kind} to ${run.toward}` testId="train-kind" color="-exact-secondary-label"
+            link `Trains from ${station.name}` href=path("home") testId="home" padding="8px 0"
+            for c in run.calls key=c.id:
+              row justify-content="space-between" gap=12 padding="10px 0" opacity=(c.gone ? 0.45 : 1) testId=`call-${c.id}`:
+                text c.name font-weight=(c.id == station.id ? 700 : 400)
+                column align-items="flex-end":
+                  text c.clock font-variant-numeric="tabular-nums"
+                  Lateness(live=c.live, late=c.late, id=`late-${c.id}`)
