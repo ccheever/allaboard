@@ -1,0 +1,16 @@
+{
+  "files": {
+    "docs/issues.md": "2413c780f33c350973731142a4b99737e3e06a4cf6c24808ecbadaa1a5cde9ad",
+    "rules/NOT-DOING.md": "a1dd86df3bfa74c0eb14a8e9d86e1c051e2c78c31558bf41b9b6777e7dd0682f",
+    "rules/RULES.md": "3a939e0fbccaf962b701d6472ba56c34ea9dcd1af26cdb795f37309631055dd6",
+    "scripts/caps.mjs": "ce084fd46a2ac602ff8f88d6f775c34e5b9e4b9682206aad3eb60d4f250b5c3c",
+    "scripts/caps.test.mjs": "5f9b1292a9cf925841b18dcffe8fc349d9592eedd0b5181c440c6671a554c5ce",
+    "scripts/issue.mjs": "679ee7de032595c5fceb571619d8d871db58fbec2e055db8efaf1a9f81f4cd3a",
+    "skills/panel/SKILL.md": "e254458356d04d5e434ecf244ecd66de9a1106bc70e176de1bb8210c5bf35f57",
+    "skills/style/SKILL.md": "bd211f74ca193fdbfa2d5e8b4715133aebbfc5f7e1e38d4af5e63f98c19a47cb"
+  },
+  "installed_at": "2026-12-24T04:07:30Z",
+  "origin": "https://github.com/ccheever/cdcstack",
+  "resolved_commit": "3b6a3988e624fe623ecbb5a2e865bc0bcaa5db5b",
+  "tag": null
+}
