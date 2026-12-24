@@ -11,7 +11,6 @@ Built with [Exact](https://github.com/expo/exact), for the web and iOS. Live tim
 | `app.contract` | The screens |
 | `app.ts` | Which trains are next, from the time, the place and the live feed |
 | `schedule.ts` | Caltrain's timetable, written by `tools/schedule.py` |
-| `modules/location/` | Location for web and iOS, which Exact does not supply |
 | `backend/app.sb` | The stored snapshot: only the fetcher writes, anyone reads |
 | `backend/feed/` | The Worker that polls 511 each minute and serves `/live` |
 

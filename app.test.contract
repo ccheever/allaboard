@@ -4,7 +4,7 @@ epoch 1798056000000
 answer fetch "http://127.0.0.1:18788/live" with 200 {"asOf":1798056000000,"calls":""}
 
 test "the nearest station's trains are on the first screen":
-  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  answer call "getCurrentPosition" with {"status":"located","coords":{"latitude":37.4443,"longitude":-122.165,"accuracy":80}}
   clock settle
   expect text "station" == "Palo Alto"
   expect text "place" == "Nearest to you · Right here"
@@ -13,17 +13,23 @@ test "the nearest station's trains are on the first screen":
   expect text "north-late" == "Scheduled"
 
 test "without a location the app says so and still shows trains":
-  fail call "locate" as unavailable times 1
+  answer call "getCurrentPosition" with {"status":"timeout","coords":null}
   clock settle
   expect text "place" == "Can’t find you. Search for your station."
   expect tree has "south-next"
 
+test "a rider who said no is told location is off":
+  answer call "getCurrentPosition" with {"status":"denied","coords":null}
+  clock settle
+  expect text "place" == "Location is off. Search for your station."
+  expect tree has "south-next"
+
 test "the app is still looking until the location answers or fails":
-  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  answer call "getCurrentPosition" with {"status":"located","coords":{"latitude":37.4443,"longitude":-122.165,"accuracy":80}}
   expect text "place" == "Finding you…"
 
 test "a picked station stays until the rider asks for the nearest":
-  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  answer call "getCurrentPosition" with {"status":"located","coords":{"latitude":37.4443,"longitude":-122.165,"accuracy":80}}
   clock settle
   tap "change"
   clock settle
@@ -38,14 +44,14 @@ test "a picked station stays until the rider asks for the nearest":
   expect text "station" == "Palo Alto"
 
 test "no feed is not the same as on time":
-  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  answer call "getCurrentPosition" with {"status":"located","coords":{"latitude":37.4443,"longitude":-122.165,"accuracy":80}}
   fail fetch "http://127.0.0.1:18788/live"
   clock settle
   expect text "feed" == "No live times. Showing the timetable."
   expect text "north-late" == "Scheduled"
 
 test "a train opens to its stops and leads back":
-  answer call "locate" with {"lat":37.4443,"lon":-122.165}
+  answer call "getCurrentPosition" with {"status":"located","coords":{"latitude":37.4443,"longitude":-122.165,"accuracy":80}}
   clock settle
   tap "north-next"
   clock settle
@@ -55,7 +61,7 @@ test "a train opens to its stops and leads back":
   expect text "station" == "Palo Alto"
 
 test "a terminus says it has no trains one way":
-  fail call "locate" as unavailable times 1
+  fail call "getCurrentPosition" as unavailable times 1
   clock settle
   expect text "station" == "San Francisco"
   expect text "north-none" == "No trains from here"

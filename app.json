@@ -6,7 +6,7 @@
   "display": "standalone",
   "theme_color": "#b3131b",
   "app": { "id": "com.ccheever.allaboard", "name": "All Aboard" },
-  "packages": ["local/location"],
+  "packages": ["@exact/location"],
   "grants": ["geolocation"],
   "env": ["LIVE_URL"],
   "apple": {

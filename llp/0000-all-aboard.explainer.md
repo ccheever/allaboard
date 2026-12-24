@@ -56,7 +56,8 @@ plain `/live`, which Exact can declare as a source on every platform.
 - The iOS engine did not compile, in two places: a site passed with its kind in `tab_bar.rs`, fixed
   by expo/exact#9638, and a macOS table named in iOS development hosts, for which expo/exact#9646
   is open. The CLI did not compile at `36e3429058` and does at `d8bce9f1ed`.
-- There is no location package. The app carries its own module.
+- There was no location package, so the app carried its own module. `@exact/location` came out of
+  that on 2026-12-24 and replaced it.
 - `exact build ios` cannot link an app's Swift module when the app also has an `image`, here the
   search symbol, or custom fonts or gestures. The app builds from an Exact clone with
   `exact-apple-tool build simulator --app <app.contract> core`.
